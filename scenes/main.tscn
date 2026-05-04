@@ -1,0 +1,96 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_mainscript"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_playerscene"]
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="3_worldscene"]
+[ext_resource type="Shader" path="res://shaders/pixelate.gdshader" id="4_pixelshader"]
+[ext_resource type="Script" path="res://scripts/camera_controller.gd" id="5_camscript"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pixelate"]
+shader = ExtResource("4_pixelshader")
+shader_parameter/pixel_size = 4.0
+shader_parameter/quantize_colors = false
+shader_parameter/color_bits = 3
+shader_parameter/scanlines = false
+shader_parameter/scanline_strength = 0.2
+shader_parameter/scanline_density = 2.0
+shader_parameter/vignette = true
+shader_parameter/vignette_strength = 0.35
+shader_parameter/crt_curve = false
+shader_parameter/curve_amount = 0.06
+shader_parameter/chromatic_aberration = false
+shader_parameter/aberration_strength = 1.5
+shader_parameter/dithering = false
+shader_parameter/dither_strength = 0.08
+shader_parameter/brightness = 0.0
+shader_parameter/contrast = 1.0
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.06, 0.18, 0.68, 1)
+sky_horizon_color = Color(0.52, 0.74, 0.95, 1)
+sky_curve = 0.1
+sky_energy_multiplier = 1.0
+ground_bottom_color = Color(0.1, 0.08, 0.06, 1)
+ground_horizon_color = Color(0.38, 0.44, 0.3, 1)
+ground_curve = 0.02
+sun_angle_max = 30.0
+sun_curve = 0.15
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_energy = 0.4
+fog_enabled = false
+glow_enabled = false
+
+[node name="Main" type="Node"]
+script = ExtResource("1_mainscript")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+texture_filter = 1
+material = SubResource("ShaderMaterial_pixelate")
+
+[node name="GameViewport" type="SubViewport" parent="SubViewportContainer"]
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/GameViewport"]
+environment = SubResource("Environment_main")
+
+[node name="Sun" type="DirectionalLight3D" parent="SubViewportContainer/GameViewport"]
+rotation = Vector3(-0.8727, 0.5236, 0.0)
+light_energy = 1.3
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="FillLight" type="DirectionalLight3D" parent="SubViewportContainer/GameViewport"]
+rotation = Vector3(-0.3491, 3.6652, 0.0)
+light_energy = 0.28
+light_color = Color(0.62, 0.72, 1.0, 1)
+shadow_enabled = false
+
+[node name="CameraController" type="Node3D" parent="SubViewportContainer/GameViewport"]
+script = ExtResource("5_camscript")
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/GameViewport/CameraController"]
+current = true
+fov = 50.0
+
+[node name="Player" parent="SubViewportContainer/GameViewport" instance=ExtResource("2_playerscene")]
+position = Vector3(0.0, 5.0, 0.0)
+
+[node name="World" parent="SubViewportContainer/GameViewport" instance=ExtResource("3_worldscene")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
